@@ -1,0 +1,66 @@
+import sys
+
+
+def parse_inventory(arguments: list[str]) -> dict[str, int]:
+    inventory: dict[str, int] = {}
+    for argument in arguments:
+        parts = argument.split(":")
+        if len(parts) != 2 or parts[0] == "":
+            print(f"Error - invalid parameter '{argument}'")
+            continue
+
+        name, value = parts
+        if name in inventory:
+            print(f"Redundant item '{name}' - discarding")
+            continue
+
+        try:
+            quantity = int(value)
+        except ValueError as error:
+            print(f"Quantity error for '{name}': {error}")
+            continue
+
+        if quantity <= 0:
+            print(f"Quantity error for '{name}': must be greater than 0")
+            continue
+
+        inventory[name] = quantity
+    return inventory
+
+
+def main() -> None:
+    print("=== Inventory System Analysis ===")
+
+    inventory = parse_inventory(sys.argv[1:])
+    if len(inventory) == 0:
+        print("No valid items provided. Usage: python3 ft_inventory_system.py "
+              "<item_name>:<quantity> ...")
+        return
+
+    print(f"Got inventory: {inventory}")
+    items = list(inventory.keys())
+    print(f"Item list: {items}")
+
+    total = sum(inventory.values())
+    print(f"Total quantity of the {len(items)} items: {total}")
+
+    for name in items:
+        percentage = round(inventory[name] * 100 / total, 1)
+        print(f"Item {name} represents {percentage}%")
+
+    most = items[0]
+    least = items[0]
+    for name in items:
+        if inventory[name] > inventory[most]:
+            most = name
+        if inventory[name] < inventory[least]:
+            least = name
+    print(f"Item most abundant: {most} with quantity {inventory[most]}")
+    print(f"Item least abundant: {least} with quantity {inventory[least]}")
+
+    inventory.update({"magic_item": 1})
+    print(f"Updated inventory: {inventory}")
+
+
+if __name__ == "__main__":
+    main()
